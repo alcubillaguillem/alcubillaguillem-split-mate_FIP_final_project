@@ -1,0 +1,7 @@
+{
+  "name": "splitmate",
+  "private": true,
+  "scripts": {
+    "mcp": "python3 mcp-server/server.py"
+  }
+}
