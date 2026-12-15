@@ -1,16 +1,22 @@
 # Readiness report: SplitMate
 
-Checked on 2026-12-15 on Windows, with the app running at http://localhost:3000 against the Neon database. The app is not deployed yet, so everything below was measured locally; section 1 says what to check once it is live.
+Checked on 2026-12-15. Section 1 was checked on the live site; the other sections were measured on Windows with the app at http://localhost:3000 against the same Neon database.
 
 ## 1. Live URL and how to verify it
 
-Not deployed yet. `render.yaml` and `docs/deploy-render.md` describe the Render web service (Docker, free plan, Frankfurt, health check `/health`). Once it is live:
+https://splitmate-evsz.onrender.com (Render, free web service from the `Dockerfile`, Frankfurt; deployed from commit `4b08258`).
 
-- `curl -s https://YOUR-APP.onrender.com/health` must answer `{"status":"ok","db":"ok"}`.
-- Sign in as `demo@splitmate.test` with password `splitmate-demo` (a demo account, no real data): Home shows +142,30 € owed, −377,87 € owe, four groups.
-- Click "Sign in with Google" in a private window: Google sends you back signed in.
+- Open `/health`: it answers `{"status":"ok","db":"ok"}`.
+- Sign in as `demo@splitmate.test` with password `splitmate-demo` (a demo account, no real data): Home shows +142,30 € owed, −377,87 € owe and four groups.
+- Read a receipt photo in a group: the four fields are filled and labelled "suggested".
 
-How I checked: locally, `curl -s localhost:3000/health` answers `{"status":"ok","db":"ok"}` and the demo sign-in shows those figures. The live checks are still to do; `node checks/ex4.mjs` fails "course.json names your live URL" until then.
+How I checked (2026-12-15, curl from my PC):
+- `curl -s https://splitmate-evsz.onrender.com/health` → `{"status":"ok","db":"ok"}` in 0.19 s (the service was awake).
+- `POST /api/auth/login` as the demo account → 200 with the session cookie; `GET /api/dashboard` → owed 14230, owe 37787, net −23557 cents, 4 groups, 5 recent expenses.
+- `POST /api/receipts/read` with the test receipt → 5,05 €, 2026-12-12, "MERCADONA S.A.", food, in 1.9 s.
+- `http://` redirects to `https://` with 301.
+- After setting `PUBLIC_BASE_URL=https://splitmate-evsz.onrender.com` in Render (it was `http://localhost:3000`), `/auth/google/start` sends `redirect_uri=https://splitmate-evsz.onrender.com/auth/google/callback`, and the sign-in cookie is `HttpOnly; Max-Age=2592000; Path=/; SameSite=lax; Secure`.
+- Google sign-in on the live site: after adding that redirect URI to the OAuth client in Google Cloud (the localhost one stays), opening `/auth/google/start` in a browser already signed in to Google came back to `/home` as "Signed in as" that Google account, with no `redirect_uri_mismatch`.
 
 ## 2. Environment variables
 
@@ -79,7 +85,7 @@ How I checked: `performance.getEntriesByType('resource')` in the browser console
 ## 6. Security basics checked
 
 - **Secrets.** `node checks/ex2.mjs` (32/32, includes the secret search) and `git grep` for the start of each key in tracked files: nothing found. `.env` is git-ignored.
-- **HTTPS.** Render serves only HTTPS. The cookie gets `Secure` when `PUBLIC_BASE_URL` starts with https. Not verified live yet.
+- **HTTPS.** Render serves the site over HTTPS, and `http://splitmate-evsz.onrender.com/login` answers 301 to the https address (checked with curl). On the live site the sign-in cookie carries `Secure`, because `PUBLIC_BASE_URL` starts with https (checked with curl).
 - **Unauthenticated callers.** Every write endpoint answers 401.
   How I checked: `DELETE /api/expenses/42` without a cookie → 401 `Sign in first`; `POST /api/groups/8/expenses` without a cookie → 401.
 - **Signed-in non-owners.** Rejected separately, with 403.
@@ -102,22 +108,19 @@ How I checked: `performance.getEntriesByType('resource')` in the browser console
 1. **No rate limit on sign-in.** `POST /api/auth/login` accepts wrong passwords as fast as they come, so a weak password can be guessed.
    Next step: refuse an e-mail for 15 minutes after 10 failed attempts, in `auth_service.login`, with a test.
    How I checked: 30 wrong passwords for `empty-demo@splitmate.test` in a curl loop: 30 × 401, none refused, in 29 s.
-2. **Not deployed.** There is no public URL yet, so nothing in sections 1 and 6 has been seen live.
-   Next step: deploy with `docs/deploy-render.md`, add the Google redirect URI, set `liveUrl`, repeat sections 1, 4 and 6 on the live site.
-   How I checked: `node checks/ex4.mjs` fails "course.json names your live URL".
-3. **The Neon password was shared in a chat with an agent** while setting up `.env`, and has not been rotated. It is a test database with demo data only; risk accepted.
+2. **The Neon password was shared in a chat with an agent** while setting up `.env`, and has not been rotated. It is a test database with demo data only; risk accepted.
    Next step: reset it in Neon, Roles, before any real user signs up.
    How I checked: it is in the conversation history; Neon has not been changed since.
-4. **An invite link cannot be revoked.** Anyone who gets a link can join for 7 days, and the owner can only remove them afterwards.
+3. **An invite link cannot be revoked.** Anyone who gets a link can join for 7 days, and the owner can only remove them afterwards.
    Next step: a "Stop this link" button that deletes the row in `invites`.
    How I checked: read `group_service.join_with_invite`; there is no delete path for `invites` except deleting the group.
-5. **The model provider is outside my control.** Today `gemini-3.5-flash` went from 3.7 s to 20-33 s per receipt, and every read fell back until I switched to Flash-Lite.
+4. **The model provider is outside my control.** Today `gemini-3.5-flash` went from 3.7 s to 20-33 s per receipt, and every read fell back until I switched to Flash-Lite.
    Next step: watch the fallback rate; keep `MODEL_NAME` easy to change, as it is now.
    How I checked: timed `receipt.read_receipt` on the same receipt with both models (section 8).
-6. **Cold start and a slow database.** Render's free plan sleeps after about 15 minutes, so the first request takes 30-60 s, and Home takes about 2.3 s against Neon.
+5. **Cold start and a slow database.** Render's free plan sleeps after about 15 minutes, so the first request takes 30-60 s, and Home takes about 2.3 s against Neon.
    Next step: open the site before the defence; if it matters, merge the dashboard queries.
    How I checked: the waterfall in section 5. The cold start is Render's documented free-plan behaviour, not yet measured live.
-7. **`checks/ex3.mjs` fails "the test suite passes" on Windows.** It cannot start `npm` there; on GitHub CI the same `npm test` passes.
+6. **`checks/ex3.mjs` fails "the test suite passes" on Windows.** It cannot start `npm` there; on GitHub CI the same `npm test` passes.
    Next step: run the self-check in a codespace or on Linux.
    How I checked: `node checks/ex3.mjs` locally (17/18) and the green `test` job on GitHub Actions for the last push.
 

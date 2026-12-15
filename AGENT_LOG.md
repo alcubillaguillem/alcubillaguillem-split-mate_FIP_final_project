@@ -79,3 +79,10 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - DEFENSE.md: first person, from SPEC, AGENT_LOG and the code; the last section names `scripts/run_tests.py` as the part Guillem has not read yet.
 - Checks: ex4 27/29 (live URL, `.env` false positive), ex5 3/6 (REVIEW.md and the test/fix commits wait for the peer review).
 - Changed by hand: nothing.
+
+## 2026-12-15 · Live deploy checks on Render
+- Goal: Guillem deployed to https://splitmate-evsz.onrender.com and asked Claude to set `PUBLIC_BASE_URL` in Render himself.
+- Done: in the Render dashboard (signed in by Guillem), changed only `PUBLIC_BASE_URL` from `http://localhost:3000` to the live address and saved; Render redeployed. No other variable was read or changed.
+- Checked with curl: `/health` ok; demo sign-in and `/api/dashboard` match localhost; receipt read in 1.9 s; http → https 301; Google redirect now points at the live callback; cookie has `Secure`.
+- Files: `course.json` liveUrl; READINESS section 1, security HTTPS line and gap 2; DEFENSE gap 2. `node checks/ex4.mjs` 33/34 (only the `.env` false positive).
+- Also at his request: added the live callback URI to the Google OAuth client (localhost kept) and saved; opening `/auth/google/start` on the live site came back signed in. Gap removed from READINESS and DEFENSE.

@@ -56,8 +56,8 @@ SplitMate is for Erasmus students who share a flat or go on a trip together: eac
 The full list, ranked, is in `READINESS.md`, section 7. The top three:
 
 1. There is no limit on wrong passwords: 30 wrong sign-ins in 29 s were all accepted for checking. I would lock an e-mail for 15 minutes after 10 failures.
-2. It is not deployed yet, so I have only seen it work on localhost.
-3. The Neon password went through a chat with the agent and I did not rotate it. It is a test database, and I accepted that risk.
+2. The Neon password went through a chat with the agent and I did not rotate it. It is a test database, and I accepted that risk.
+3. An invite link cannot be stopped: anyone who gets it can join for 7 days. I would add a button that deletes the link.
 
 ## The thing in this repository I did not write and cannot explain
 
