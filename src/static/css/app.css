@@ -17,6 +17,7 @@ p { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .stack { display: flex; flex-direction: column; gap: var(--space-12); }
 .row { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
+.row[hidden] { display: none; }  /* .row sets display, which would otherwise override the hidden attribute */
 
 /* Buttons and fields */
 .btn {

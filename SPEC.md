@@ -13,11 +13,11 @@ Own project, approved by the lecturer: SplitMate. Erasmus students who share a f
 - No real payments or bank integration: the app only says who owes whom; settling up happens outside the app.
 - No currency conversion: every group has one currency, chosen when it is created.
 - No e-mail, push or in-app notifications: members open the app to see changes.
-- No mobile app: one web UI that also works on a phone screen.
+- No native mobile app: one web UI that also works on a phone screen and can be added to the home screen (a web manifest, no service worker, no offline mode).
 - No chat or comments between members, on groups or on expenses.
 - No recurring expenses (monthly rent is entered each month by hand).
 - No "simplify debts" algorithm in v1: the app shows each member's balance, not a minimal list of transfers.
-- No search, filters or charts in v1: a group's expenses are one list, newest first.
+- No search, filters or charts beyond the category bars on Home: a group's expenses are one list, newest first.
 - No storing of receipt images: the photo is sent to the model once and then discarded.
 
 ## Constraints
@@ -187,4 +187,5 @@ Built in one pass for the first four slices (68 tests), then slice 5 (78 tests i
 - **Review on 2026-12-15:** added what the UI section asked for and was missing (each member's balance as chips on desktop, a drop zone for the receipt photo, who owes on the balance card, sign out on the mobile group page); tabs and the Delete link raised to 44 px; balances on the active group in the side bar drawn in `--text-strong`, because lime and orange are below 4.5:1 on `--selected`.
 - **Slice 5 on 2026-12-15 (AC-23 to AC-26):** the bug that stopped Guillem creating a group was in the page, not the API: the script read `name.value`, and in a browser `name` is `window.name` (a string), so the name was always sent empty and the API answered 422. The fields now have their own ids (`group-name`, `group-currency`). Added migrations 004 (kind and invites), 005 (the demo trip is a trip) and 006 (demo expenses for the seed groups; tests do not load it). The web app can be installed on a phone (`manifest.webmanifest`, icons 192 and 512 px); no service worker. Pages and static files now send `Cache-Control: no-cache`, because the browser kept showing the old pages after an update. Checked by hand against Neon at 1366 px and 375 px: create a flat, the two tabs, Home, an invite link opened by marco after signing in, who lands in the group.
 - **Demo account (2026-12-15):** migration 007 adds `demo@splitmate.test` (password `splitmate-demo`) in two flats and two trips with 39 expenses over three months, every category and two repayments, so Home shows real totals and bars. Asset links carry a version (`app.css?v=9`): Guillem's browser kept the old CSS and showed the Flats / Trips tabs as plain links.
+- **Model (2026-12-15):** `gemini-2.5-flash` answered 404 for this key; `gemini-3.5-flash` worked in the morning (3.7 s) but later took 20-33 s, past the 8 s timeout, so every receipt fell back. `MODEL_NAME` is now `gemini-3.5-flash-lite`: the same four fields on the test receipt in 1.1-1.4 s.
 - **Changed in this spec because of the build:** the code lives in `src/`, not `app/`, because CI measures coverage on `src`; AC-22 added; Traceability filled in.

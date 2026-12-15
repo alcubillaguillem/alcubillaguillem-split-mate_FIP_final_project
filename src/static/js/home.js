@@ -51,6 +51,7 @@ function recentSection(recent) {
 }
 
 (async () => {
+  renderSidebar();  // in parallel with the dashboard, not after it
   skeletons(box, 4);
   try {
     const [me, data] = await Promise.all([api("GET", "/api/auth/me"), api("GET", "/api/dashboard")]);
@@ -71,5 +72,4 @@ function recentSection(recent) {
   } finally {
     box.removeAttribute("aria-busy");
   }
-  renderSidebar();
 })();

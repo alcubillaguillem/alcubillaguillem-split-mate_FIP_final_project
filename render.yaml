@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# Secrets are never written here: "sync: false" makes Render ask for each value in the dashboard.
+services:
+  - type: web
+    name: splitmate
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL          # the Neon connection string
+        sync: false
+      - key: PUBLIC_BASE_URL       # https://<name>.onrender.com, no trailing slash: invite links and the Google redirect are built from it
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        value: gemini-3.5-flash-lite

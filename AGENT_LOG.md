@@ -64,3 +64,18 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checked: screenshots of Home, Flats, Trips and a group at 1366 and 375 px; no horizontal scroll; shares add up to each amount in every group; 78 tests; ex2 32/32.
 - Went wrong: one edit commented out the end of `money()` and Home went blank; caught on the next screenshot and fixed.
 - Changed by hand: nothing.
+
+## 2026-12-15 · Deploy prep, UI checklist, model latency
+- Goal (Guillem): finish what was left before hand-in.
+- Delegated: Claude Code wrote `render.yaml` and `docs/deploy-render.md`, rewrote the two non-goals that the slice 5 features contradicted, ran every check in `docs/UI.md` on localhost (screens at 380/768/1280 px, keyboard-only sign-in and add expense, labels, titles, 44 px targets, contrast with the new `scripts/contrast.py`) and saved the screenshots in `docs/ui/`.
+- Found and fixed: `gemini-3.5-flash` took 20-33 s, so every receipt hit the 8 s timeout; `MODEL_NAME` is now `gemini-3.5-flash-lite` (1.1-1.4 s, same fields). The hidden invite-link row took keyboard focus (`.row[hidden]`). Home loaded the side bar after the dashboard; now in parallel (3.5 s → 2.3 s).
+- Not done by the agent, on purpose: READINESS.md and DEFENSE.md (the course asks Guillem to write them; Claude left him notes with the verified facts outside the repository). Exercise 5 waits for the peer's repository.
+- Checked: 78 tests, coverage 99% of `src`, 100% of services; ex2 32/32, ex3 17/18, ex4 11/14, ex5 3/6, MCP 12/12.
+- Changed by hand: nothing.
+
+## 2026-12-15 · READINESS.md and DEFENSE.md drafted by the agent
+- Goal: Guillem asked Claude explicitly to write READINESS.md and DEFENSE.md ("hazlos tú"), after being told the course asks the student to write them. Both are Claude's drafts; Guillem must read every line, change what he would not say himself, and be able to back each claim.
+- Checked for READINESS: app started with an unreachable database (refuses to start); `/health` with the database failing (503); garbage JSON and bad values (422 with a sentence); deletes as a non-payer and non-owner (403) and without a cookie (401); the Set-Cookie header; 30 wrong passwords in 29 s, none refused (new top gap); one real receipt call used 1180 + 53 tokens, about $0.0005 at the list price of 2026-12-15.
+- DEFENSE.md: first person, from SPEC, AGENT_LOG and the code; the last section names `scripts/run_tests.py` as the part Guillem has not read yet.
+- Checks: ex4 27/29 (live URL, `.env` false positive), ex5 3/6 (REVIEW.md and the test/fix commits wait for the peer review).
+- Changed by hand: nothing.
