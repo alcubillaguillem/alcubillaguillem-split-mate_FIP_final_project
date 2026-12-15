@@ -37,10 +37,28 @@ node mcp-server/check.mjs -- npm run --silent mcp
 It prints one line per check. Fix the failures yourself: the agent may explain a message or review your handler, but it must not write the protocol code for you.
 
 ## How to start it
-<!-- The exact command, so the lecturer can run your server too. -->
+
+```bash
+npm run --silent mcp
+```
+
+Or directly: `python3 mcp-server/server.py`.
 
 ## Session transcript
-<!-- Paste one full session: initialize, the reply, tools/list, one good tools/call, one that fails. -->
+
+Each request is followed by the server reply. `notifications/initialized` gets no reply.
+
+```
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"me","version":"1.0.0"}}}
+{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-11-25", "capabilities": {"tools": {}}, "serverInfo": {"name": "splitmate", "version": "0.1.0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "find_lecture", "description": "Return the title and topics of one course lecture by its number. Use it when asked what a lecture covers. Returns one line of text.", "inputSchema": {"type": "object", "properties": {"number": {"type": "integer", "description": "Lecture number"}}, "required": ["number"]}}, {"name": "list_categories", "description": "List the expense categories SplitMate accepts, with a short description of each. Use it when asked which category an expense belongs to. Returns one line per category.", "inputSchema": {"type": "object", "properties": {}}}]}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"find_lecture","arguments":{"number":5}}}
+{"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "Lecture 5: What the agent built, part 1. Topics: HTTP, REST vs GraphQL, data modeling, ORM, layers"}], "isError": false}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"find_lecture","arguments":{"number":99}}}
+{"jsonrpc": "2.0", "id": 4, "result": {"content": [{"type": "text", "text": "There is no lecture 99. The course has lectures 1 to 10."}], "isError": true}}
+```
 
 ## The description experiment
-<!-- Three sentences: what you changed in the description, whether the model chose the tool differently, and why you think so. -->
+I changed the description of `find_lecture` from the full text ("Return the title and topics of one course lecture by its number...") to just "Lecture tool." and asked the same question, "What does lecture 7 cover?", in a new Claude Code session. The model still chose `find_lecture` with `{"number": 7}`, but with the vague description it loaded both tools first because it could not tell which one fitted, and its answer added explanations that the tool never returned. I think the tool name `find_lecture` and the `number` parameter were enough to pick it with only two tools, so the description matters more when there are many tools or the names are ambiguous.

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Group · SplitMate</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="My groups">
+    <a class="brand" href="/groups"><img src="/static/icon.svg" width="34" height="34" alt="">SplitMate</a>
+    <div class="stack">
+      <span class="muted" style="text-transform: uppercase; letter-spacing: 0.08em; padding: 0 var(--space-12)">My groups</span>
+      <nav id="sidebar-groups" aria-label="Groups"><div class="skeleton" aria-hidden="true"></div></nav>
+      <a class="btn btn-quiet" href="/groups#new" style="justify-content: flex-start; color: var(--owed)">+ New group</a>
+    </div>
+    <div class="sidebar-end"><button class="btn btn-quiet" type="button" data-signout>Sign out</button></div>
+  </aside>
+  <main class="content">
+    <div class="topbar mobile-only">
+      <a class="btn icon-btn" href="/groups" aria-label="Back to my groups" id="back"></a>
+      <span class="muted" id="meta-mobile"></span>
+    </div>
+    <header class="stack">
+      <span class="muted desktop-only" id="meta"></span>
+      <h1 id="title">Loading the group…</h1>
+    </header>
+    <p id="page-error" class="alert" role="alert"></p>
+
+    <section class="balance-card" aria-labelledby="my-balance-label" id="balance-card" aria-busy="true">
+      <span class="muted" id="my-balance-label">Your balance</span>
+      <span class="big-amount" id="my-balance">…</span>
+      <span id="my-balance-note" class="muted"></span>
+    </section>
+
+    <div class="tabs mobile-only" role="tablist" aria-label="Group sections">
+      <button role="tab" id="tab-expenses" aria-controls="panel-expenses" aria-selected="true" type="button">Expenses</button>
+      <button role="tab" id="tab-balances" aria-controls="panel-balances" aria-selected="false" type="button">Balances</button>
+      <button role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" type="button">Members</button>
+    </div>
+
+    <div class="columns">
+      <div class="main-col stack" style="gap: var(--space-24)">
+        <section class="panel" id="panel-expenses" role="tabpanel" aria-labelledby="tab-expenses">
+          <h2>Expenses</h2>
+          <p id="expenses-message" class="alert" role="status"></p>
+          <div id="expenses" class="stack" aria-live="polite"></div>
+        </section>
+        <section class="panel" id="panel-balances" role="tabpanel" aria-labelledby="tab-balances" hidden>
+          <h2>Balances</h2>
+          <ul id="balances" class="list"></ul>
+          <p class="muted" id="balances-sum"></p>
+          <form id="repay-form" class="card stack" novalidate>
+            <h3 style="font-size: var(--text-15)">Record a repayment</h3>
+            <p class="muted">You gave money back to someone outside the app? Write it here so both balances move.</p>
+            <p id="repay-message" class="alert" role="status"></p>
+            <div class="field"><label for="repay-to">Paid back to</label><select id="repay-to"></select></div>
+            <div class="field"><label for="repay-amount">Amount</label><input id="repay-amount" inputmode="decimal" placeholder="0,00"></div>
+            <button class="btn" type="submit">Record repayment</button>
+          </form>
+        </section>
+        <section class="panel" id="panel-members" role="tabpanel" aria-labelledby="tab-members" hidden>
+          <h2>Members</h2>
+          <p id="members-message" class="alert" role="status"></p>
+          <ul id="members" class="list"></ul>
+          <form id="invite-form" class="card stack" novalidate hidden>
+            <div class="field"><label for="invite-email">Invite by e-mail</label><input id="invite-email" type="email" placeholder="name@uni.eu"></div>
+            <button class="btn btn-primary" type="submit">Invite</button>
+          </form>
+          <div class="row" id="group-actions"></div>
+        </section>
+      </div>
+      <aside class="side-col card desktop-only" id="desktop-form" aria-label="New expense"></aside>
+    </div>
+  </main>
+  <nav class="bottom-actions" aria-label="Actions">
+    <a class="btn btn-primary" id="add-link" href="#">Add expense</a>
+    <a class="btn icon-btn" id="scan-link" href="#" aria-label="Read a receipt photo" style="background: var(--selected)"></a>
+  </nav>
+</div>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/expense-form.js"></script>
+<script src="/static/js/group.js"></script>
+</body>
+</html>

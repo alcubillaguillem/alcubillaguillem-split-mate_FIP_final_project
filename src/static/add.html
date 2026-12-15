@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Add expense · SplitMate</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<main class="content" style="margin: 0 auto; max-width: 560px">
+  <div class="topbar">
+    <a class="btn icon-btn" id="back" href="/groups" aria-label="Back to the group"></a>
+    <span class="muted" id="group-name">Loading…</span>
+  </div>
+  <p id="page-error" class="alert" role="alert"></p>
+  <section class="card" id="form" aria-label="New expense"><div class="skeleton" aria-hidden="true"></div></section>
+</main>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/expense-form.js"></script>
+<script>
+const groupId = groupIdFromUrl();
+document.getElementById("back").append(icon("back"));
+document.getElementById("back").href = `/groups/${groupId}`;
+(async () => {
+  try {
+    const [me, group] = await Promise.all([api("GET", "/api/auth/me"), api("GET", `/api/groups/${groupId}`)]);
+    document.title = `Add expense · ${group.name} · SplitMate`;
+    document.getElementById("group-name").textContent = group.name;
+    mountExpenseForm(document.getElementById("form"), {
+      group, members: group.members, me,
+      openCamera: new URLSearchParams(location.search).has("scan"),
+      onSaved: () => setTimeout(() => { window.location.href = `/groups/${groupId}`; }, 900),
+    });
+  } catch (e) {
+    document.getElementById("form").replaceChildren();
+    showError(document.getElementById("page-error"), e.message);
+  }
+})();
+</script>
+</body>
+</html>

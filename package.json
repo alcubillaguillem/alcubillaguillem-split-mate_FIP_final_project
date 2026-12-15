@@ -2,6 +2,7 @@
   "name": "splitmate",
   "private": true,
   "scripts": {
-    "mcp": "python3 mcp-server/server.py"
+    "mcp": "python3 mcp-server/server.py",
+    "test": "python3 scripts/run_tests.py"
   }
 }

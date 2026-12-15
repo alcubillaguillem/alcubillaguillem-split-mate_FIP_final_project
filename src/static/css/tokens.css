@@ -1,0 +1,43 @@
+/* SplitMate design tokens: direction "Forest". Every colour, size and radius in the UI comes from here. */
+:root {
+  /* Colour (contrast measured on --bg with a WCAG contrast calculator; see SPEC.md, UI) */
+  --bg: #0F1F17;
+  --surface: #1E3A2E;
+  --selected: #3E5A3F;
+  --line: #6B7F67;          /* borders and icons only, never text */
+  --text: #C7CBB8;
+  --text-strong: #EEF0E6;
+  --text-muted: #9DAA97;
+  --neutral: #3D4337;
+  --owed: #C9DA6A;          /* you are owed, primary buttons */
+  --owe: #E39A6B;           /* you owe */
+  --on-accent: #0F1F17;     /* text on --owed */
+  --divider: #2E4A3B;
+
+  /* Type */
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-15: 15px;
+  --text-17: 17px;
+  --text-20: 20px;
+  --text-26: 26px;
+  --text-44: 44px;
+
+  /* Spacing */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Radius and sizes */
+  --radius-input: 14px;
+  --radius-card: 20px;
+  --radius-big: 28px;
+  --radius-pill: 999px;
+  --touch: 44px;
+  --sidebar: 272px;
+}
