@@ -5,15 +5,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#0F1F17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/tokens.css">
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/tokens.css?v=9">
+<link rel="stylesheet" href="/static/css/app.css?v=9">
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar" aria-label="My groups">
-    <a class="brand" href="/groups"><img src="/static/icon.svg" width="34" height="34" alt="">SplitMate</a>
+  <aside class="sidebar" aria-label="Main">
+    <a class="brand" href="/home"><img src="/static/icon.svg" width="34" height="34" alt="">SplitMate</a>
+    <nav class="main-nav" aria-label="Sections">
+      <a href="/home" data-nav="home">Home</a>
+      <a href="/groups?kind=flat" data-nav="flat">Flats</a>
+      <a href="/groups?kind=trip" data-nav="trip">Trips</a>
+    </nav>
     <div class="stack">
       <span class="muted" style="text-transform: uppercase; letter-spacing: 0.08em; padding: 0 var(--space-12)">My groups</span>
       <nav id="sidebar-groups" aria-label="Groups"><div class="skeleton" aria-hidden="true"></div></nav>
@@ -23,33 +31,58 @@
   </aside>
   <main class="content">
     <div class="topbar mobile-only">
-      <a class="brand" href="/groups"><img src="/static/icon.svg" width="32" height="32" alt="">SplitMate</a>
+      <a class="brand" href="/home"><img src="/static/icon.svg" width="32" height="32" alt="">SplitMate</a>
       <button class="btn btn-quiet" type="button" data-signout>Sign out</button>
     </div>
-    <h1>My groups</h1>
+    <h1 id="title">My groups</h1>
+    <nav class="tabs" aria-label="Kind of group">
+      <a href="/groups?kind=flat" id="tab-flat">Flats</a>
+      <a href="/groups?kind=trip" id="tab-trip">Trips</a>
+    </nav>
     <p id="list-error" class="alert" role="alert"></p>
     <div id="groups" class="list" aria-live="polite"></div>
 
     <section class="card stack" aria-labelledby="new-title" id="new">
       <h2 id="new-title">New group</h2>
-      <p class="muted">A flat or a trip. You become its owner and can invite the others by e-mail.</p>
+      <p class="muted">A shared flat or a trip. You become its owner and can share a link or invite the others by e-mail.</p>
       <p id="new-message" class="alert" role="status"></p>
       <form id="new-form" class="stack" novalidate>
-        <div class="field"><label for="name">Name</label><input id="name" maxlength="60" placeholder="Piso Ruzafa" required></div>
-        <div class="field"><label for="currency">Currency</label><input id="currency" value="EUR" maxlength="3" required></div>
+        <fieldset>
+          <legend>It is a</legend>
+          <div class="row">
+            <label class="chip-check"><input type="radio" name="kind" value="flat"> Flat</label>
+            <label class="chip-check"><input type="radio" name="kind" value="trip"> Trip</label>
+          </div>
+        </fieldset>
+        <div class="field"><label for="group-name">Name</label><input id="group-name" maxlength="60" placeholder="Piso Ruzafa" required></div>
+        <div class="field"><label for="group-currency">Currency</label><select id="group-currency"><option>EUR</option><option>BGN</option><option>GBP</option><option>PLN</option><option>CZK</option><option>HUF</option><option>RON</option><option>SEK</option><option>DKK</option><option>CHF</option><option>NOK</option><option>USD</option></select></div>
         <button class="btn btn-primary" type="submit">Create group</button>
       </form>
     </section>
   </main>
+  <nav class="tabbar" aria-label="Sections">
+    <a href="/home" data-nav="home">Home</a>
+    <a href="/groups?kind=flat" data-nav="flat">Flats</a>
+    <a href="/groups?kind=trip" data-nav="trip">Trips</a>
+  </nav>
 </div>
-<script src="/static/js/app.js"></script>
+<script src="/static/js/app.js?v=9"></script>
 <script>
+// Flats and trips are two tabs of the same list: ?kind=flat or ?kind=trip.
+const kind = new URLSearchParams(location.search).get("kind") === "trip" ? "trip" : "flat";
 const list = document.getElementById("groups");
+const nameInput = document.getElementById("group-name");
+const currencyInput = document.getElementById("group-currency");
+document.getElementById("title").textContent = kind === "trip" ? "My trips" : "My flats";
+document.title = `${kind === "trip" ? "Trips" : "Flats"} · SplitMate`;
+document.getElementById(`tab-${kind}`).setAttribute("aria-current", "page");
+document.querySelector(`input[name="kind"][value="${kind}"]`).checked = true;
+nameInput.placeholder = kind === "trip" ? "Trip to Lisbon" : "Piso Ruzafa";
 
 function groupCard(g) {
   const b = balanceText(g.balance_cents, g.currency);
   return h("a", { class: "item", href: `/groups/${g.id}` },
-    h("span", { class: "badge" }, icon("groups")),
+    h("span", { class: "badge" }, icon(g.kind)),
     h("span", { class: "item-main" }, h("strong", {}, g.name),
       h("span", { class: "muted" }, `${g.members} ${g.members === 1 ? "member" : "members"} · ${g.currency}${g.role === "owner" ? " · you are the owner" : ""}`)),
     h("span", { class: `item-end ${b.cls}` }, b.text));
@@ -58,9 +91,11 @@ function groupCard(g) {
 async function load() {
   skeletons(list);
   try {
-    const groups = await api("GET", "/api/groups");
+    const groups = (await api("GET", "/api/groups")).filter((g) => g.kind === kind);
     list.replaceChildren(...(groups.length ? groups.map(groupCard)
-      : [h("p", { class: "empty" }, "You are not in any group yet. Create one below, or ask a friend to invite your e-mail.")]));
+      : [h("p", { class: "empty" }, kind === "trip"
+        ? "No trips yet. Create one below, or open an invite link a friend sent you."
+        : "No shared flat yet. Create one below, or open an invite link a flatmate sent you.")]));
   } catch (e) {
     list.replaceChildren();
     showError(document.getElementById("list-error"), e.message);
@@ -73,17 +108,13 @@ document.getElementById("new-form").addEventListener("submit", async (event) => 
   event.preventDefault();
   const message = document.getElementById("new-message");
   const button = event.target.querySelector("button");
+  const chosen = document.querySelector('input[name="kind"]:checked').value;
   button.disabled = true;
   try {
-    const group = await api("POST", "/api/groups", { name: name.value, currency: currency.value });
-    showOk(message, `"${group.name}" is ready. Open it to invite people.`);
-    event.target.reset();
-    currency.value = "EUR";
-    await load();
-    renderSidebar();
+    const group = await api("POST", "/api/groups", { name: nameInput.value, currency: currencyInput.value, kind: chosen });
+    window.location.href = `/groups/${group.id}`;  // straight in, to share the link
   } catch (e) {
     showError(message, e.message);
-  } finally {
     button.disabled = false;
   }
 });

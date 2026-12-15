@@ -28,8 +28,21 @@ def _page(request: Request, name: str, needs_session: bool = True):
 
 
 @router.get("/")
-def home(request: Request):
-    return RedirectResponse("/groups" if _signed_in(request) else "/login", status_code=303)
+def root(request: Request):
+    return RedirectResponse("/home" if _signed_in(request) else "/login", status_code=303)
+
+
+@router.get("/home")
+def home_page(request: Request):
+    return _page(request, "home.html")
+
+
+@router.get("/join/{token}")
+def join_page(request: Request, token: str):
+    # Someone opening a shared link without an account signs in or registers first, then comes back here.
+    if not _signed_in(request):
+        return RedirectResponse(f"/login?next=/join/{token}", status_code=303)
+    return FileResponse(STATIC / "join.html")
 
 
 @router.get("/login")

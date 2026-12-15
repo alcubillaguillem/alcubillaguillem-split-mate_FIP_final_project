@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Join a group · SplitMate</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#0F1F17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/tokens.css?v=9">
+<link rel="stylesheet" href="/static/css/app.css?v=9">
+</head>
+<body>
+<main class="auth">
+  <div class="card" id="card">
+    <a class="brand" href="/home"><img src="/static/icon.svg" width="36" height="36" alt="">SplitMate</a>
+    <h1 id="title">Join a group</h1>
+    <p id="details" class="muted">Loading the invitation…</p>
+    <p id="message" class="alert" role="alert"></p>
+    <button class="btn btn-primary" id="join" type="button" hidden>Join</button>
+    <a class="btn btn-quiet" href="/home">Not now</a>
+  </div>
+</main>
+<script src="/static/js/app.js?v=9"></script>
+<script>
+const token = location.pathname.split("/")[2];
+const button = document.getElementById("join");
+(async () => {
+  try {
+    const group = await api("GET", `/api/invites/${token}`);
+    const what = group.kind === "trip" ? "trip" : "shared flat";
+    document.getElementById("title").textContent = `Join ${group.name}`;
+    document.getElementById("details").textContent =
+      `You were invited to this ${what} (${group.members} ${group.members === 1 ? "member" : "members"}, ${group.currency}). You will see its expenses and your balance.`;
+    button.hidden = false;
+    button.focus();
+  } catch (e) {
+    document.getElementById("details").textContent = "Ask the owner of the group for a new link.";
+    showError(document.getElementById("message"), e.message);
+  }
+})();
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  button.textContent = "Joining…";
+  try {
+    const group = await api("POST", `/api/invites/${token}/join`);
+    window.location.href = `/groups/${group.id}`;
+  } catch (e) {
+    showError(document.getElementById("message"), e.message);
+    button.disabled = false;
+    button.textContent = "Join";
+  }
+});
+</script>
+</body>
+</html>

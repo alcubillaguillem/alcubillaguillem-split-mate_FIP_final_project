@@ -21,7 +21,7 @@ See `SPEC.md` for goals, non-goals and acceptance criteria.
 <!-- Folder layout, naming, where business rules live, how errors are returned to the client. -->
 - Three layers that do not skip each other: `src/routes/` → `src/services/` → `src/data/`. No SQL outside `src/data/`.
 - Business rules go in `src/services/` and raise domain errors; `src/main.py` turns them into status codes (401 no session, 403 not allowed, 404 not found, 409 conflict, 422 invalid). Errors reach the client as `{"error": "<sentence a person can read>"}`.
-- Every schema change is a new numbered file in `migrations/` (`001_init.sql`, ...). Never edit one that has run. `002_seed.sql` holds the demo accounts (password `splitmate-demo`, stored only as a hash).
+- Every schema change is a new numbered file in `migrations/` (`001_init.sql`, ...). Never edit one that has run. `002_seed.sql` holds the demo accounts (password `splitmate-demo`, stored only as a hash). `006_demo_expenses.sql` adds example expenses to the demo groups and `007_demo_account.sql` adds `demo@splitmate.test` with two flats, two trips and three months of expenses; tests load only the seed files (`*_seed*.sql`), not 006 or 007.
 - The UI is plain HTML, JavaScript and CSS tokens in `src/static/` (tokens in `src/static/css/tokens.css`). Tests live in `tests/`.
 - Money is stored and computed as integer cents, never as floating point: 10.00 € is `1000`.
 

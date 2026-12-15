@@ -27,7 +27,7 @@ def test_AC_6_a_verified_google_email_reaches_the_existing_account_and_adds_no_u
     google_says(monkeypatch, "google-123", "lucia@splitmate.test", True)
     before = count("users")
     response = client.get(f"/auth/google/callback?code=abc&state={state}", follow_redirects=False)
-    assert response.headers["location"] == "/groups"
+    assert response.headers["location"] == "/home"
     assert count("users") == before
     assert client.get("/api/auth/me").json()["email"] == "lucia@splitmate.test"
     assert [g["name"] for g in client.get("/api/groups").json()] == ["Piso Ruzafa", "Trip to Lisbon"]

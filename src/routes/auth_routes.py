@@ -51,20 +51,28 @@ def me(user: dict = Depends(current_user)):
     return _public(user)
 
 
+def safe_next(path: str) -> str:
+    """Only a path on this site, so a link cannot send someone to another site after sign-in."""
+    ok = path.startswith("/") and not path.startswith("//") and "\\" not in path
+    return path if ok else "/home"
+
+
 @router.get("/auth/google/start")
-def google_start():
+def google_start(next: str = "/home"):
     if not google_client.is_configured():
         return RedirectResponse("/login?error=google-off", status_code=303)
     url, state, verifier = google_client.start()
     response = RedirectResponse(url, status_code=303)
-    response.set_cookie(OAUTH_COOKIE, f"{state}.{verifier}", max_age=600, httponly=True, samesite="lax",
-                        secure=config.cookies_secure(), path="/auth/google")
+    # state, verifier and where to go afterwards, kept for 10 minutes. state and verifier contain no ".".
+    response.set_cookie(OAUTH_COOKIE, f"{state}.{verifier}.{safe_next(next)}", max_age=600, httponly=True,
+                        samesite="lax", secure=config.cookies_secure(), path="/auth/google")
     return response
 
 
 @router.get("/auth/google/callback")
 def google_callback(request: Request, code: str = "", state: str = ""):
-    saved_state, _, verifier = (request.cookies.get(OAUTH_COOKIE) or "").partition(".")
+    saved_state, _, rest = (request.cookies.get(OAUTH_COOKIE) or "").partition(".")
+    verifier, _, next_path = rest.partition(".")
     if not code or not saved_state or state != saved_state:
         return RedirectResponse("/login?error=google", status_code=303)
     try:
@@ -74,7 +82,7 @@ def google_callback(request: Request, code: str = "", state: str = ""):
         return RedirectResponse("/login?error=google-unverified", status_code=303)
     except Exception:
         return RedirectResponse("/login?error=google", status_code=303)
-    response = RedirectResponse("/groups", status_code=303)
+    response = RedirectResponse(safe_next(next_path), status_code=303)
     response.delete_cookie(OAUTH_COOKIE, path="/auth/google")
     _set_session(response, session_id)
     return response

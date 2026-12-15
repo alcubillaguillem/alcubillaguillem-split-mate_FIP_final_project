@@ -1,4 +1,5 @@
 """The FastAPI application: routers, static files, and one handler that turns every error into a sentence."""
+import mimetypes
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -10,6 +11,8 @@ from starlette.exceptions import HTTPException
 from src.data import database
 from src.errors import AppError
 from src.routes import auth_routes, group_routes, pages, receipt_routes
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")  # the install manifest of the web app
 
 
 @asynccontextmanager
@@ -24,6 +27,14 @@ app.include_router(group_routes.router)
 app.include_router(receipt_routes.router)
 app.include_router(pages.router)
 app.mount("/static", StaticFiles(directory=pages.STATIC), name="static")
+
+
+@app.middleware("http")
+async def revalidate(request: Request, call_next):
+    """The browser asks again every time (a cheap 304 when nothing changed), so a new version is never hidden by its cache."""
+    response = await call_next(request)
+    response.headers.setdefault("Cache-Control", "no-cache")
+    return response
 
 
 @app.exception_handler(AppError)

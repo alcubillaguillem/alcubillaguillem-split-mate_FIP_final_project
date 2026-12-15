@@ -50,7 +50,7 @@ class GeminiClient:
 
 def default_client() -> GeminiClient | None:
     key = config.get("GEMINI_API_KEY")
-    return GeminiClient(key, config.get("MODEL_NAME", "gemini-2.5-flash")) if key else None
+    return GeminiClient(key, config.get("MODEL_NAME", "gemini-3.5-flash")) if key else None
 
 
 def _amount_cents(value) -> int | None:

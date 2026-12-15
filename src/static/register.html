@@ -5,10 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#0F1F17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/tokens.css">
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/tokens.css?v=9">
+<link rel="stylesheet" href="/static/css/app.css?v=9">
 </head>
 <body>
 <main class="auth">
@@ -22,12 +25,16 @@
       <button class="btn btn-primary" type="submit">Create account</button>
     </form>
     <div class="divider">or</div>
-    <a class="btn" href="/auth/google/start">Continue with Google</a>
-    <p class="muted">Already have an account? <a href="/login">Sign in</a></p>
+    <a class="btn" id="google" href="/auth/google/start">Continue with Google</a>
+    <p class="muted">Already have an account? <a id="other" href="/login">Sign in</a></p>
   </div>
 </main>
-<script src="/static/js/app.js"></script>
+<script src="/static/js/app.js?v=9"></script>
 <script>
+// Coming from an invite link, the user goes back to it after signing in (by password or by Google).
+const next = encodeURIComponent(nextPath());
+document.getElementById("google").href = `/auth/google/start?next=${next}`;
+document.getElementById("other").href += `?next=${next}`;
 const message = document.getElementById("message");
 document.getElementById("form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -35,8 +42,8 @@ document.getElementById("form").addEventListener("submit", async (event) => {
   button.disabled = true;
   button.textContent = "Creating your account…";
   try {
-    await api("POST", "/api/auth/register", { email: email.value, password: password.value });
-    window.location.href = "/groups";
+    await api("POST", "/api/auth/register", { email: document.getElementById("email").value, password: document.getElementById("password").value });
+    window.location.href = nextPath();
   } catch (e) {
     showError(message, e.message);
     button.disabled = false;

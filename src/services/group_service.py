@@ -1,10 +1,15 @@
 """Rules about groups and who belongs to them. Every check of "may this user do this" lives here."""
 import re
+import secrets
+from datetime import datetime, timedelta, timezone
 
 from src.data import expenses, groups, users
 from src.errors import Conflict, Forbidden, Invalid, NotFound
 
 SETTLE_FIRST = "Settle your balance first"
+KINDS = ("flat", "trip")
+INVITE_DAYS = 7
+INVITE_GONE = "This invite link does not exist or has expired"
 
 
 def require_member(user: dict, group_id: int) -> str:
@@ -31,14 +36,16 @@ def my_groups(user: dict) -> list[dict]:
     return result
 
 
-def create_group(user: dict, name: str, currency: str) -> dict:
+def create_group(user: dict, name: str, currency: str, kind: str) -> dict:
     name = (name or "").strip()
     currency = (currency or "").strip().upper()
     if not 1 <= len(name) <= 60:
         raise Invalid("Give the group a name of up to 60 characters")
     if not re.fullmatch(r"[A-Z]{3}", currency):
         raise Invalid("The currency must be a three-letter code such as EUR")
-    return groups.create(name, currency, user["id"])
+    if kind not in KINDS:
+        raise Invalid("A group is a flat or a trip")
+    return groups.create(name, currency, kind, user["id"])
 
 
 def group_detail(user: dict, group_id: int) -> dict:
@@ -85,3 +92,28 @@ def leave(user: dict, group_id: int) -> None:
 def delete_group(user: dict, group_id: int) -> None:
     require_owner(user, group_id)
     groups.delete(group_id)
+
+
+def create_invite_link(user: dict, group_id: int) -> dict:
+    """Only the owner shares the group, as with inviting by e-mail. The link works for 7 days."""
+    require_owner(user, group_id)
+    token = secrets.token_urlsafe(16)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=INVITE_DAYS)
+    groups.create_invite(token, group_id, user["id"], expires_at)
+    return {"token": token, "expires_at": expires_at}
+
+
+def invite_preview(token: str) -> dict:
+    """What the join page shows before the user accepts: the group's name, kind and size."""
+    group = groups.group_for_invite(token)
+    if not group:
+        raise NotFound(INVITE_GONE)
+    return group
+
+
+def join_with_invite(user: dict, token: str) -> dict:
+    """Join the group the link leads to. Someone already in it simply gets the group back."""
+    group = invite_preview(token)
+    if not groups.role_of(user["id"], group["id"]):
+        groups.add_member(group["id"], user["id"])
+    return group

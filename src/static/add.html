@@ -5,10 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#0F1F17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/tokens.css">
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/tokens.css?v=9">
+<link rel="stylesheet" href="/static/css/app.css?v=9">
 </head>
 <body>
 <main class="content" style="margin: 0 auto; max-width: var(--narrow-max)">
@@ -19,8 +22,8 @@
   <p id="page-error" class="alert" role="alert"></p>
   <section class="card" id="form" aria-label="New expense"><div class="skeleton" aria-hidden="true"></div></section>
 </main>
-<script src="/static/js/app.js"></script>
-<script src="/static/js/expense-form.js"></script>
+<script src="/static/js/app.js?v=9"></script>
+<script src="/static/js/expense-form.js?v=9"></script>
 <script>
 const groupId = groupIdFromUrl();
 document.getElementById("back").append(icon("back"));

@@ -79,7 +79,7 @@ def test_pages_and_health(client):
     assert client.get("/register").status_code == 200
     assert client.get("/health").json() == {"status": "ok", "db": "ok"}
     sign_in(client)
-    assert client.get("/", follow_redirects=False).headers["location"] == "/groups"
+    assert client.get("/", follow_redirects=False).headers["location"] == "/home"
     assert client.get("/groups/1").status_code == 200
     assert client.get("/groups/1/add").status_code == 200
 

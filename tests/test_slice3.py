@@ -37,7 +37,7 @@ def test_the_owner_cannot_leave_their_own_group(client):
 
 def test_AC_16_a_new_group_makes_me_its_owner_and_shows_in_my_groups(client):
     sign_in(client)
-    response = client.post("/api/groups", json={"name": "Flat in Sofia", "currency": "bgn"})
+    response = client.post("/api/groups", json={"name": "Flat in Sofia", "currency": "bgn", "kind": "flat"})
     assert response.status_code == 201
     assert response.json()["currency"] == "BGN"
     mine = {g["name"]: g for g in client.get("/api/groups").json()}

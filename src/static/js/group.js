@@ -122,6 +122,7 @@ function renderMembers() {
     owner && m.id !== me.id ? h("button", { class: "btn btn-quiet", type: "button", "aria-label": `Remove ${m.email}`,
       onclick: () => removeMember(m) }, "Remove") : null)));
   document.getElementById("invite-form").hidden = !owner;
+  document.getElementById("share").hidden = !owner;
   document.getElementById("group-actions").replaceChildren(owner
     ? h("button", { class: "btn btn-danger", type: "button", onclick: deleteGroup }, "Delete group")
     : h("button", { class: "btn btn-danger", type: "button", onclick: leaveGroup }, "Leave group"));
@@ -173,6 +174,33 @@ document.getElementById("invite-form").addEventListener("submit", async (event) 
   }
 });
 
+// Invite link: on a phone the system share sheet (WhatsApp, Telegram...), elsewhere copy to the clipboard.
+document.getElementById("share-link").addEventListener("click", async () => {
+  const message = document.getElementById("share-message");
+  try {
+    const invite = await api("POST", `/api/groups/${groupId}/invite-link`);
+    document.getElementById("share-url").value = invite.url;
+    document.getElementById("share-result").hidden = false;
+    if (navigator.share) {
+      await navigator.share({ title: "SplitMate", text: `Join ${group.name} on SplitMate`, url: invite.url }).catch(() => {});
+    }
+    showOk(message, "Link ready. Send it to your flatmate or friend.");
+  } catch (e) {
+    showError(message, e.message);
+  }
+});
+
+document.getElementById("copy-link").addEventListener("click", async () => {
+  const message = document.getElementById("share-message");
+  try {
+    await navigator.clipboard.writeText(document.getElementById("share-url").value);
+    showOk(message, "Link copied.");
+  } catch {
+    document.getElementById("share-url").select();
+    showError(message, "Could not copy automatically: the link is selected, copy it with Ctrl+C.");
+  }
+});
+
 document.getElementById("repay-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = document.getElementById("repay-message");
@@ -193,7 +221,7 @@ async function refresh() {
   group = detail;
   const spentThisMonth = expenses.filter((e) => e.kind === "expense" && e.spent_on.slice(0, 7) === new Date().toISOString().slice(0, 7))
     .reduce((sum, e) => sum + e.amount_cents, 0);
-  const meta = `${group.members.length} members · ${group.currency} · ${money(spentThisMonth, group.currency)} spent this month`;
+  const meta = `${group.kind === "trip" ? "Trip" : "Flat"} · ${group.members.length} members · ${group.currency} · ${money(spentThisMonth, group.currency)} spent this month`;
   document.getElementById("meta").textContent = meta;
   document.getElementById("meta-mobile").textContent = `${group.members.length} members · ${group.currency}`;
   document.getElementById("title").textContent = group.name;

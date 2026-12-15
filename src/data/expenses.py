@@ -84,3 +84,29 @@ def balances(group_id: int) -> dict[int, int]:
     """
     with engine().connect() as conn:
         return {r["user_id"]: int(r["balance"]) for r in conn.execute(text(sql), {"g": group_id}).mappings()}
+
+
+def recent_for_user(user_id: int, limit: int) -> list[dict]:
+    """The newest expenses of every group the user is in, with the group's name and currency."""
+    sql = f"""
+        SELECT {COLUMNS}, g.name AS group_name, g.currency
+        FROM expenses e JOIN users u ON u.id = e.payer_id JOIN groups g ON g.id = e.group_id
+        WHERE e.group_id IN (SELECT group_id FROM memberships WHERE user_id = :u)
+        ORDER BY e.spent_on DESC, e.id DESC LIMIT :n
+    """
+    with engine().connect() as conn:
+        return [dict(r) for r in conn.execute(text(sql), {"u": user_id, "n": limit}).mappings()]
+
+
+def my_shares_by_category(user_id: int, since: date) -> list[dict]:
+    """What the user's own shares add up to per currency and category since a date (repayments left out)."""
+    sql = """
+        SELECT g.currency, e.category, sum(s.amount_cents) AS cents
+        FROM expense_shares s JOIN expenses e ON e.id = s.expense_id JOIN groups g ON g.id = e.group_id
+        WHERE s.user_id = :u AND e.spent_on >= :since AND e.kind = 'expense'
+          AND e.group_id IN (SELECT group_id FROM memberships WHERE user_id = :u)
+        GROUP BY g.currency, e.category
+        ORDER BY cents DESC
+    """
+    with engine().connect() as conn:
+        return [dict(r, cents=int(r["cents"])) for r in conn.execute(text(sql), {"u": user_id, "since": since}).mappings()]

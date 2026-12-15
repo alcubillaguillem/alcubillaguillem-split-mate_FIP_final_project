@@ -48,3 +48,19 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Fixed: 44 px touch targets for tabs and Delete; contrast of balances on `--selected` (3.3:1, now `--text-strong`); placeholder colour; visible focus for the hidden file input; remaining raw sizes in CSS moved to tokens.
 - Checked: 68 tests, coverage 100% services and 98% overall; no horizontal scroll at 380, 768 and 1280 px on all five screens; smoke test on Neon (login, groups, add expense, balances, repayment, then both deleted again).
 - Changed by hand: nothing.
+
+## 2026-12-15 · Slice 5: flats and trips, Home, invite links
+- Goal (Guillem): separate flats from trips, a Home tab with a dashboard, fix "I cannot create a flat", a way to share a group with a flatmate, an app the flatmate can install, and a demo example.
+- Bug found: the group form read `name.value`; in a browser `name` is `window.name`, a string, so the name was always empty and the API answered 422. Fields renamed to `group-name` and `group-currency`.
+- Delegated: Claude Code wrote migrations 004-006, `src/services/dashboard_service.py`, the invite-link functions in `group_service.py`, `home.html`, `join.html`, the Flats/Trips tabs, the Home/Flats/Trips navigation, the web manifest and icons, AC-23 to AC-26 and `tests/test_slice5.py`.
+- Decisions it took: only the owner creates an invite link (same rule as inviting by e-mail); a link works for 7 days; the way back after sign-in is a `next` path that must start with one `/`; no service worker; `Cache-Control: no-cache` on every response after the browser showed stale pages.
+- Checked: 78 tests, coverage 100% services; on Neon at 1366 and 375 px: create a flat, tabs, Home, invite link opened by marco after sign-in, who joins and lands in the group (test flat deleted afterwards).
+- Changed by hand: nothing.
+
+## 2026-12-15 · Demo account and polish of slice 5
+- Goal (Guillem): the Flats / Trips tabs looked like two plain links; an account with data to see the dashboards.
+- Cause: his browser still had the old `app.css`, which had no style for link tabs. CSS and JS links now carry `?v=N`, so a new version is always fetched.
+- Delegated: Claude Code wrote `007_demo_account.sql` (demo@splitmate.test, 2 flats, 2 trips, 39 expenses, 2 repayments), grouped thousands in amounts, capitalised categories, Home in two columns on desktop, net balance across the row on a phone, short dates in Latest expenses, a narrower Flats / Trips switch.
+- Checked: screenshots of Home, Flats, Trips and a group at 1366 and 375 px; no horizontal scroll; shares add up to each amount in every group; 78 tests; ex2 32/32.
+- Went wrong: one edit commented out the end of `money()` and Home went blank; caught on the next screenshot and fixed.
+- Changed by hand: nothing.

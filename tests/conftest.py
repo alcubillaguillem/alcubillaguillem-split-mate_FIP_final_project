@@ -13,6 +13,7 @@ from sqlalchemy import text
 from src.data import database
 
 LUCIA, MARCO, ANA = 1, 2, 3  # seeded users, see migrations/002_seed.sql
+PISO, LISBON, DINNER = 1, 2, 3  # seeded groups: a flat, a trip, a flat without Lucía
 PASSWORD = "splitmate-demo"
 
 
@@ -41,8 +42,9 @@ def migrated(test_db_url):
 def fresh_db(migrated):
     """Empty every table and load the seed again, so each test starts from the same data."""
     with migrated.begin() as conn:
-        conn.execute(text("TRUNCATE users, groups, memberships, sessions, expenses, expense_shares RESTART IDENTITY CASCADE"))
-        conn.exec_driver_sql((database.MIGRATIONS / "002_seed.sql").read_text(encoding="utf-8"))
+        conn.execute(text("TRUNCATE users, groups, memberships, sessions, expenses, expense_shares, invites RESTART IDENTITY CASCADE"))
+        for seed in sorted(database.MIGRATIONS.glob("*_seed*.sql")):  # 002_seed.sql, 005_seed_kinds.sql
+            conn.exec_driver_sql(seed.read_text(encoding="utf-8"))
     yield
 
 

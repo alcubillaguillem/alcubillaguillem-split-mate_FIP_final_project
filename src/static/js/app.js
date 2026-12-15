@@ -48,6 +48,10 @@ const ICON_PATHS = {
   balance: '<path d="M3 7h18v12H3z"/><path d="M3 7l2-3h12l2 3"/><path d="M16 13h2"/>',
   signout: '<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+  flat: '<path d="M5 21V4h10v17"/><path d="M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"/><path d="M3 21h18"/>',
+  trip: '<path d="M3 13l18-7-5 15-4-6z"/><path d="M12 15l4-5"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
 };
 function icon(name, size = 22) {
   const span = document.createElement("span");
@@ -58,7 +62,8 @@ function icon(name, size = 22) {
 }
 
 function money(cents, currency = "EUR") {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(cents / 100);
+  // useGrouping "always": Spanish leaves 4-digit amounts ungrouped by default (1492,30 €), we want 1.492,30 €.
+  return new Intl.NumberFormat("es-ES", { style: "currency", currency, useGrouping: "always" }).format(cents / 100);
 }
 
 // A balance always carries its sign and a label, so colour is never the only signal.
@@ -120,6 +125,22 @@ async function renderSidebar(currentGroupId) {
   }
 }
 
+// Home / Flats / Trips links (side bar and phone tab bar): an icon each, and the current one marked.
+function markNav() {
+  const kind = new URLSearchParams(location.search).get("kind") === "trip" ? "trip" : "flat";
+  const current = location.pathname === "/home" ? "home" : location.pathname === "/groups" ? kind : null;
+  for (const link of document.querySelectorAll("[data-nav]")) {
+    link.prepend(icon(link.dataset.nav, 20));
+    if (link.dataset.nav === current) link.setAttribute("aria-current", "page");
+  }
+}
+
+// Where to go after signing in: only a path on this site (same rule as safe_next on the server).
+function nextPath() {
+  const next = new URLSearchParams(location.search).get("next") || "/home";
+  return next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/home";
+}
+
 async function signOut() {
   await api("POST", "/api/auth/logout");
   window.location.href = "/login";
@@ -128,3 +149,5 @@ async function signOut() {
 document.addEventListener("click", (event) => {
   if (event.target.closest("[data-signout]")) signOut();
 });
+
+markNav();

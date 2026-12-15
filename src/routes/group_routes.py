@@ -2,8 +2,9 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from src import config
 from src.deps import current_user
-from src.services import expense_service, group_service
+from src.services import dashboard_service, expense_service, group_service
 
 router = APIRouter(prefix="/api")
 
@@ -11,6 +12,7 @@ router = APIRouter(prefix="/api")
 class NewGroup(BaseModel):
     name: str = ""
     currency: str = ""
+    kind: str = ""
 
 
 class Invite(BaseModel):
@@ -29,7 +31,7 @@ def my_groups(user: dict = Depends(current_user)):
 
 @router.post("/groups", status_code=201)
 def create_group(body: NewGroup, user: dict = Depends(current_user)):
-    return group_service.create_group(user, body.name, body.currency)
+    return group_service.create_group(user, body.name, body.currency, body.kind)
 
 
 @router.get("/groups/{group_id}")
@@ -50,6 +52,27 @@ def invite(group_id: int, body: Invite, user: dict = Depends(current_user)):
 @router.delete("/groups/{group_id}/members/{member_id}", status_code=204)
 def remove_member(group_id: int, member_id: int, user: dict = Depends(current_user)):
     group_service.remove_member(user, group_id, member_id)
+
+
+@router.post("/groups/{group_id}/invite-link", status_code=201)
+def invite_link(group_id: int, user: dict = Depends(current_user)):
+    invite = group_service.create_invite_link(user, group_id)
+    return {"url": f"{config.public_base_url()}/join/{invite['token']}", "expires_at": invite["expires_at"]}
+
+
+@router.get("/invites/{token}")
+def invite_preview(token: str, user: dict = Depends(current_user)):
+    return group_service.invite_preview(token)
+
+
+@router.post("/invites/{token}/join")
+def join(token: str, user: dict = Depends(current_user)):
+    return group_service.join_with_invite(user, token)
+
+
+@router.get("/dashboard")
+def dashboard(user: dict = Depends(current_user)):
+    return dashboard_service.dashboard(user)
 
 
 @router.post("/groups/{group_id}/leave", status_code=204)

@@ -79,7 +79,9 @@ A balance is never told apart by colour alone: it always carries its sign and a 
 
 **Desktop (768 px and wider)**: everything at once. A side bar with my groups and my balance in each, New group and Sign out. The group page shows the title with two figures (my balance, spent this month), the expense list newest first with each member's balance as chips, and the New expense form always open on the right, with the receipt drop zone; fields the model filled are outlined in lime and labelled "suggested".
 
-**Screens**: sign in, register, my groups (with create group), group detail (expenses, balances, members; the owner invites and removes there), and add expense (with the receipt reader). Each screen handles its four states: loading (skeleton cards), empty (a sentence saying what to do next), error (one readable sentence, never raw JSON) and success (the change shows without reloading).
+**Navigation**: Home, Flats and Trips. On a phone they are a bar fixed at the bottom of Home and the group lists; on desktop they are the first links of the side bar.
+
+**Screens**: sign in, register, Home (totals, my share this month as bars, my groups, latest expenses), my groups with two tabs Flats / Trips (with create group, where the kind is chosen), join a group (from an invite link), group detail (expenses, balances, members; the owner shares an invite link, invites by e-mail and removes there) (expenses, balances, members; the owner invites and removes there), and add expense (with the receipt reader). Each screen handles its four states: loading (skeleton cards), empty (a sentence saying what to do next), error (one readable sentence, never raw JSON) and success (the change shows without reloading).
 
 **Dark only in v1**: the palette is dark by design; a light theme (`#C7CBB8` background, `#1E3A2E` text) is a later decision. The checklist is in `docs/UI.md`.
 
@@ -131,6 +133,12 @@ Where the code does not match this layering: `GET /health` in `src/routes/pages.
 - [AC-20] A good model answer fills amount, date, merchant and category; an answer that is not valid JSON fills nothing, and a date that does not parse or is in the future is left empty while the other valid fields are still filled.
 - [AC-21] An unknown category in the model's answer becomes `other`.
 
+### Slice 5: flats and trips, Home and invite links
+- [AC-23] Every group is a flat or a trip, chosen when it is created; any other kind is 422 and creates nothing. My groups has two tabs, Flats and Trips, each listing only my groups of that kind.
+- [AC-24] The owner of a group creates an invite link (`/join/<token>`, a random token that works for 7 days). A signed-in user who opens it and presses Join becomes a member; opening it again when already a member adds nothing. A member who is not the owner gets 403; an unknown or expired token is 404 and adds nobody.
+- [AC-25] Someone who opens an invite link without a session goes to sign in (or register, or Google) and comes back to the link afterwards; only a path on this site is accepted as the way back, anything else lands on Home.
+- [AC-26] Home, the page after sign-in, shows per currency what I am owed, what I owe and the net across all my groups, my share spent this month per category, each group with my balance, and the 5 newest expenses of my groups; nothing from a group I am not in.
+
 ## Traceability
 <!-- Filled in from Exercise 3 onward: each AC id, and the test that names it. -->
 | Criterion | Test |
@@ -157,10 +165,14 @@ Where the code does not match this layering: `GET /health` in `src/routes/pages.
 | AC-20 | `tests/test_slice4.py::test_AC_20_a_good_answer_fills_the_four_fields` |
 | AC-21 | `tests/test_slice4.py::test_AC_21_an_unknown_category_becomes_other` |
 | AC-22 | `tests/test_slice2.py::test_AC_22_a_repayment_moves_both_balances_towards_zero` |
+| AC-23 | `tests/test_slice5.py::test_AC_23_a_group_is_a_flat_or_a_trip_and_each_tab_lists_its_own`, `test_AC_23_any_other_kind_is_422_and_nothing_is_created` |
+| AC-24 | `tests/test_slice5.py::test_AC_24_the_owner_shares_a_link_and_whoever_opens_it_joins`, `test_AC_24_only_the_owner_creates_a_link`, `test_AC_24_an_unknown_or_expired_link_is_404_and_adds_nobody` |
+| AC-25 | `tests/test_slice5.py::test_AC_25_opening_a_link_without_a_session_goes_to_sign_in_and_comes_back` |
+| AC-26 | `tests/test_slice5.py::test_AC_26_home_adds_up_my_groups_and_shows_only_my_expenses`, `test_AC_26_home_without_groups_and_without_a_session` |
 
 ## Spec vs result
 <!-- After the agent builds the slice: which criteria passed, which it missed or reinterpreted, and what you changed in this spec because of it. -->
-Built in one pass for all four slices, then checked with 68 tests (one or more per AC id), CI green on test, coverage and mcp.
+Built in one pass for the first four slices (68 tests), then slice 5 (78 tests in total) (one or more per AC id), CI green on test, coverage and mcp.
 
 - **Passed as written:** AC-1 to AC-21. Each has a test named after it (see Traceability).
 - **Checked by hand:** against Neon on 2026-12-14 (migrations ran, `/health` ok, sign-in as lucia, `/groups` lists her two groups); the UI clicked through at 375 px and 1366 px (add expense, balances, members, 409 on removing a member who owes).
@@ -173,4 +185,6 @@ Built in one pass for all four slices, then checked with 68 tests (one or more p
 - **Not verified yet:** the receipt reader and Google sign-in have only run against fakes in tests, not against the real Gemini and Google, because the keys are not set.
 - **Tooling:** `pgserver` (the local PostgreSQL for tests) ships for Python 3.9 to 3.12 only; CI's `npm test` used Python 3.14 and failed, so `scripts/run_tests.py` now builds its environment with a supported Python.
 - **Review on 2026-12-15:** added what the UI section asked for and was missing (each member's balance as chips on desktop, a drop zone for the receipt photo, who owes on the balance card, sign out on the mobile group page); tabs and the Delete link raised to 44 px; balances on the active group in the side bar drawn in `--text-strong`, because lime and orange are below 4.5:1 on `--selected`.
+- **Slice 5 on 2026-12-15 (AC-23 to AC-26):** the bug that stopped Guillem creating a group was in the page, not the API: the script read `name.value`, and in a browser `name` is `window.name` (a string), so the name was always sent empty and the API answered 422. The fields now have their own ids (`group-name`, `group-currency`). Added migrations 004 (kind and invites), 005 (the demo trip is a trip) and 006 (demo expenses for the seed groups; tests do not load it). The web app can be installed on a phone (`manifest.webmanifest`, icons 192 and 512 px); no service worker. Pages and static files now send `Cache-Control: no-cache`, because the browser kept showing the old pages after an update. Checked by hand against Neon at 1366 px and 375 px: create a flat, the two tabs, Home, an invite link opened by marco after signing in, who lands in the group.
+- **Demo account (2026-12-15):** migration 007 adds `demo@splitmate.test` (password `splitmate-demo`) in two flats and two trips with 39 expenses over three months, every category and two repayments, so Home shows real totals and bars. Asset links carry a version (`app.css?v=9`): Guillem's browser kept the old CSS and showed the Flats / Trips tabs as plain links.
 - **Changed in this spec because of the build:** the code lives in `src/`, not `app/`, because CI measures coverage on `src`; AC-22 added; Traceability filled in.

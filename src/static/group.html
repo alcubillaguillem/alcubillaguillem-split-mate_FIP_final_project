@@ -5,15 +5,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#0F1F17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/tokens.css">
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/tokens.css?v=9">
+<link rel="stylesheet" href="/static/css/app.css?v=9">
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar" aria-label="My groups">
-    <a class="brand" href="/groups"><img src="/static/icon.svg" width="34" height="34" alt="">SplitMate</a>
+  <aside class="sidebar" aria-label="Main">
+    <a class="brand" href="/home"><img src="/static/icon.svg" width="34" height="34" alt="">SplitMate</a>
+    <nav class="main-nav" aria-label="Sections">
+      <a href="/home" data-nav="home">Home</a>
+      <a href="/groups?kind=flat" data-nav="flat">Flats</a>
+      <a href="/groups?kind=trip" data-nav="trip">Trips</a>
+    </nav>
     <div class="stack">
       <span class="muted" style="text-transform: uppercase; letter-spacing: 0.08em; padding: 0 var(--space-12)">My groups</span>
       <nav id="sidebar-groups" aria-label="Groups"><div class="skeleton" aria-hidden="true"></div></nav>
@@ -70,6 +78,17 @@
           <h2>Members</h2>
           <p id="members-message" class="alert" role="status"></p>
           <ul id="members" class="list"></ul>
+          <section id="share" class="card stack" aria-labelledby="share-title" hidden>
+            <h3 id="share-title" style="font-size: var(--text-15)">Share with a flatmate or friend</h3>
+            <p class="muted">Send them a link: they sign in or create an account and join. The link works for 7 days.</p>
+            <p id="share-message" class="alert" role="status"></p>
+            <div class="row" id="share-result" hidden>
+              <label class="visually-hidden" for="share-url">Invite link</label>
+              <input id="share-url" readonly style="flex: 1">
+              <button class="btn" type="button" id="copy-link">Copy</button>
+            </div>
+            <button class="btn btn-primary" type="button" id="share-link">Create invite link</button>
+          </section>
           <form id="invite-form" class="card stack" novalidate hidden>
             <div class="field"><label for="invite-email">Invite by e-mail</label><input id="invite-email" type="email" placeholder="name@uni.eu"></div>
             <button class="btn btn-primary" type="submit">Invite</button>
@@ -85,8 +104,8 @@
     <a class="btn icon-btn" id="scan-link" href="#" aria-label="Read a receipt photo" style="background: var(--selected)"></a>
   </nav>
 </div>
-<script src="/static/js/app.js"></script>
-<script src="/static/js/expense-form.js"></script>
-<script src="/static/js/group.js"></script>
+<script src="/static/js/app.js?v=9"></script>
+<script src="/static/js/expense-form.js?v=9"></script>
+<script src="/static/js/group.js?v=9"></script>
 </body>
 </html>
