@@ -25,6 +25,7 @@
     <div class="topbar mobile-only">
       <a class="btn icon-btn" href="/groups" aria-label="Back to my groups" id="back"></a>
       <span class="muted" id="meta-mobile"></span>
+      <button class="btn icon-btn" type="button" data-signout aria-label="Sign out" id="signout-mobile"></button>
     </div>
     <header class="stack">
       <span class="muted desktop-only" id="meta"></span>
@@ -48,6 +49,7 @@
       <div class="main-col stack" style="gap: var(--space-24)">
         <section class="panel" id="panel-expenses" role="tabpanel" aria-labelledby="tab-expenses">
           <h2>Expenses</h2>
+          <div class="chips" id="member-chips" aria-label="Balance of each member"></div>
           <p id="expenses-message" class="alert" role="status"></p>
           <div id="expenses" class="stack" aria-live="polite"></div>
         </section>

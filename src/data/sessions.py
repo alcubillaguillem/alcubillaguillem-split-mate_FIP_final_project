@@ -24,8 +24,3 @@ def user_id_for(session_id: str) -> int | None:
 def delete(session_id: str) -> None:
     with engine().begin() as conn:
         conn.execute(text("DELETE FROM sessions WHERE id = :id"), {"id": session_id})
-
-
-def count() -> int:
-    with engine().connect() as conn:
-        return conn.execute(text("SELECT count(*) FROM sessions")).scalar_one()

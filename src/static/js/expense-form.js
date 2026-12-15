@@ -37,10 +37,10 @@ function mountExpenseForm(container, { group, members, me, onSaved, openCamera }
     preview.textContent = `${money(Math.floor(cents / ticked), group.currency)} each · adds up to ${money(cents, group.currency)}`;
   }
 
-  photo.addEventListener("change", async () => {
-    if (!photo.files.length) return;
+  // The photo comes from the file picker (or the camera on a phone) or is dropped on the zone.
+  async function readReceipt(file) {
     const body = new FormData();
-    body.append("photo", photo.files[0]);
+    body.append("photo", file);
     status.textContent = "Reading the receipt…";
     save.disabled = true;
     try {
@@ -60,7 +60,8 @@ function mountExpenseForm(container, { group, members, me, onSaved, openCamera }
       photo.value = "";  // the photo is not kept anywhere
       updatePreview();
     }
-  });
+  }
+  photo.addEventListener("change", () => { if (photo.files.length) readReceipt(photo.files[0]); });
 
   for (const input of [description, amount, date, category]) {
     input.addEventListener("input", () => markSuggested(input, false));
@@ -69,10 +70,15 @@ function mountExpenseForm(container, { group, members, me, onSaved, openCamera }
   boxes.forEach((b) => b.addEventListener("change", updatePreview));
 
   const form = h("form", { class: "stack", novalidate: true },
-    h("label", { for: "photo", class: "item", style: "border: 1.5px dashed var(--line); cursor: pointer" },
+    photo,
+    h("label", {
+      for: "photo", class: "item drop-zone",
+      ondragover: (event) => event.preventDefault(),
+      ondrop: (event) => { event.preventDefault(); if (event.dataTransfer.files.length) readReceipt(event.dataTransfer.files[0]); },
+    },
       h("span", { class: "badge", style: "background: var(--owed); color: var(--on-accent)" }, icon("camera")),
-      h("span", { class: "item-main" }, h("strong", {}, "Read a receipt photo"), h("span", { class: "muted" }, "The fields fill in as a suggestion"))),
-    photo, status, message,
+      h("span", { class: "item-main" }, h("strong", {}, "Read a receipt photo"), h("span", { class: "muted" }, "Choose or drop a photo; the fields fill in as a suggestion"))),
+    status, message,
     h("div", { class: "field" }, label("description", "What"), description),
     h("div", { class: "field" }, label("amount", `Amount (${group.currency})`), amount),
     h("div", { class: "row", style: "flex-wrap: nowrap" },

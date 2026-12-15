@@ -12,7 +12,8 @@ See `SPEC.md` for goals, non-goals and acceptance criteria.
 - Install: `python -m venv .venv`, activate it, then `pip install -r requirements.txt` (app and test dependencies)
 - Run: `uvicorn src.main:app --reload --port 3000` (serves http://localhost:3000; reads `.env`; needs `DATABASE_URL`; migrations run at boot)
 - Test: `pytest` (uses `TEST_DATABASE_URL` if set, otherwise starts a throwaway local PostgreSQL with `pgserver`; never the dev database)
-- Coverage: `pytest --cov=src/services --cov-fail-under=100` and `pytest --cov=src --cov-fail-under=80`
+- Coverage: `make coverage` (or the two commands in `Makefile`: 100% of `src/services` with branches, 80% of `src`)
+- Docker: `docker build -t splitmate .` then `docker run -p 3000:3000 --env-file .env splitmate` (the image Render builds)
 - MCP token: `python scripts/mcp_token.py you@example.com` prints a session id; put it in `.env` as `MCP_TOKEN`
 - MCP server: `npm run --silent mcp` (on Windows: `python mcp-server/server.py`)
 

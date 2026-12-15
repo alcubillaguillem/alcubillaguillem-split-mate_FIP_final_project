@@ -38,6 +38,18 @@
   --radius-card: 20px;
   --radius-big: 28px;
   --radius-pill: 999px;
-  --touch: 44px;
+  --touch: 44px;            /* smallest touch target */
+  --row: 64px;              /* height of a list row and of its skeleton */
+  --checkbox: 18px;
+  --border: 1px;
+  --border-dashed: 1.5px;
+  --focus-ring: 3px;
+
+  /* Layout widths */
   --sidebar: 272px;
+  --side-col: 360px;        /* the New expense form on desktop */
+  --auth-max: 420px;
+  --narrow-max: 560px;      /* the add-expense page */
+  --page-max: 1180px;
+  --bottom-bar-space: 120px; /* room under the content for the fixed mobile buttons */
 }

@@ -36,8 +36,3 @@ def create(email: str, password_hash: str | None, google_sub: str | None = None)
 def link_google(user_id: int, sub: str) -> None:
     with engine().begin() as conn:
         conn.execute(text("UPDATE users SET google_sub = :sub WHERE id = :id"), {"sub": sub, "id": user_id})
-
-
-def count() -> int:
-    with engine().connect() as conn:
-        return conn.execute(text("SELECT count(*) FROM users")).scalar_one()

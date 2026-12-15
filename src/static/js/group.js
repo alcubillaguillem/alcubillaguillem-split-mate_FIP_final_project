@@ -4,6 +4,7 @@ let me = null;
 let group = null;
 
 document.getElementById("back").append(icon("back"));
+document.getElementById("signout-mobile").append(icon("signout"));
 document.getElementById("add-link").href = `/groups/${groupId}/add`;
 document.getElementById("add-link").prepend(icon("add", 20));
 document.getElementById("scan-link").href = `/groups/${groupId}/add?scan`;
@@ -86,7 +87,11 @@ function renderBalances() {
   const b = balanceText(mine, group.currency);
   big.textContent = signed(mine, group.currency);
   big.className = `big-amount ${b.cls}`;
-  document.getElementById("my-balance-note").textContent = mine > 0 ? "You are owed" : mine < 0 ? "You owe" : "You are settled up";
+  const name = (m) => m.email.split("@")[0];
+  const owing = group.members.filter((m) => m.balance_cents < 0).map(name);
+  const owed = group.members.filter((m) => m.balance_cents > 0 && m.id !== me.id).map(name);
+  document.getElementById("my-balance-note").textContent = mine > 0 ? `You are owed. Owing in this group: ${owing.join(", ")}`
+    : mine < 0 ? `You owe. Owed in this group: ${owed.join(", ")}` : "You are settled up";
   document.getElementById("balance-card").removeAttribute("aria-busy");
 
   document.getElementById("balances").replaceChildren(...group.members.map((m) => {
@@ -96,6 +101,10 @@ function renderBalances() {
     return h("li", { class: "item" },
       h("span", { class: "item-main" }, h("strong", {}, m.id === me.id ? "You" : m.email)),
       h("span", { class: mb.cls }, label));
+  }));
+  document.getElementById("member-chips").replaceChildren(...group.members.map((m) => {
+    const mb = balanceText(m.balance_cents, group.currency);
+    return h("span", { class: "chip" }, `${m.id === me.id ? "You" : name(m)} `, h("span", { class: mb.cls }, signed(m.balance_cents, group.currency)));
   }));
   const total = group.members.reduce((sum, m) => sum + m.balance_cents, 0);
   document.getElementById("balances-sum").textContent = `All balances add up to ${money(total, group.currency)}.`;

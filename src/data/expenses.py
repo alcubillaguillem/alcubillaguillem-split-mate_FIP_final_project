@@ -84,13 +84,3 @@ def balances(group_id: int) -> dict[int, int]:
     """
     with engine().connect() as conn:
         return {r["user_id"]: int(r["balance"]) for r in conn.execute(text(sql), {"g": group_id}).mappings()}
-
-
-def count() -> int:
-    with engine().connect() as conn:
-        return conn.execute(text("SELECT count(*) FROM expenses")).scalar_one()
-
-
-def count_shares() -> int:
-    with engine().connect() as conn:
-        return conn.execute(text("SELECT count(*) FROM expense_shares")).scalar_one()

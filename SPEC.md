@@ -86,6 +86,18 @@ A balance is never told apart by colour alone: it always carries its sign and a 
 ## Architecture
 <!-- Exercise 3. One request traced through every layer, naming the file for each one,
      plus one place where your own code does not match this layering. -->
+Traced request: a member adds an expense, `POST /api/groups/1/expenses`.
+
+1. Browser: `src/static/js/expense-form.js` sends the form as JSON through `api()` in `src/static/js/app.js`, with the session cookie.
+2. Route: `src/routes/group_routes.py` (`add_expense`) gets the caller from `current_user` in `src/deps.py` (no valid session: 401) and passes the body on, with no rule of its own.
+3. Service: `src/services/expense_service.py` (`add_expense`) checks membership through `require_member` in `src/services/group_service.py` (403), validates amount, date and category, splits equally with the leftover cent to the payer, and refuses shares that do not add up (422).
+4. Data: `src/data/expenses.py` (`create`) inserts into `expenses` and `expense_shares` in one transaction; this is the only place the database is touched.
+5. Back to the client: 201 with the saved expense as JSON (`id`, `description`, `amount_cents`, `spent_on`, `category`, `payer_email`, ...). A domain error from `src/errors.py` becomes `{"error": "<sentence>"}` with its status in `src/main.py`.
+6. Browser again: `mountExpenseForm` in `expense-form.js` shows "Saved" and calls `onSaved`, which is `refresh()` in `src/static/js/group.js`. It fetches the group and its expenses again; the state lives in the module variable `group` and in the DOM, and `renderExpenses` and `renderBalances` draw the list and the balance card in `src/static/group.html`.
+
+The MCP tool `add_expense` in `mcp-server/server.py` enters at step 3 and calls the same `expense_service.add_expense`.
+
+Where the code does not match this layering: `GET /health` in `src/routes/pages.py` calls `database.ping()` in `src/data/database.py` directly, skipping the service layer. I left it: it only checks that the database answers and holds no business rule. In the same way, `src/routes/auth_routes.py` calls `src/google_client.py` to talk to Google; only the decision about the account (link, create or refuse) is in `src/services/auth_service.py`.
 
 ## Acceptance criteria
 - [AC-1] A member who adds an expense whose shares do not add up to the total gets 422 with "The shares must add up to the total", and no new row appears in `expenses` or `expense_shares`.
@@ -148,3 +160,17 @@ A balance is never told apart by colour alone: it always carries its sign and a 
 
 ## Spec vs result
 <!-- After the agent builds the slice: which criteria passed, which it missed or reinterpreted, and what you changed in this spec because of it. -->
+Built in one pass for all four slices, then checked with 68 tests (one or more per AC id), CI green on test, coverage and mcp.
+
+- **Passed as written:** AC-1 to AC-21. Each has a test named after it (see Traceability).
+- **Checked by hand:** against Neon on 2026-12-14 (migrations ran, `/health` ok, sign-in as lucia, `/groups` lists her two groups); the UI clicked through at 375 px and 1366 px (add expense, balances, members, 409 on removing a member who owes).
+- **Missed by the spec, added:** AC-4 had no way out. Without a way to record money given back, a balance never reaches 0, so nobody could leave a group. AC-22 (record a repayment) was added to this spec because of it.
+- **Reinterpreted:**
+  - Desktop: the "New expense" form sits beside the list only from 1100 px. Between 768 and 1100 px it goes under the list, because at 800 px the list was squeezed to a few characters.
+  - MCP `read_receipt` takes the path of an image file on the computer, since an MCP client has no upload form.
+  - `MCP_TOKEN` comes from `scripts/mcp_token.py`, which signs in once and prints an ordinary session id.
+- **Rules the agent added that the spec did not ask for:** inviting someone already in the group gets 409; the owner cannot remove themselves (422) or leave (409), only delete the group.
+- **Not verified yet:** the receipt reader and Google sign-in have only run against fakes in tests, not against the real Gemini and Google, because the keys are not set.
+- **Tooling:** `pgserver` (the local PostgreSQL for tests) ships for Python 3.9 to 3.12 only; CI's `npm test` used Python 3.14 and failed, so `scripts/run_tests.py` now builds its environment with a supported Python.
+- **Review on 2026-12-15:** added what the UI section asked for and was missing (each member's balance as chips on desktop, a drop zone for the receipt photo, who owes on the balance card, sign out on the mobile group page); tabs and the Delete link raised to 44 px; balances on the active group in the side bar drawn in `--text-strong`, because lime and orange are below 4.5:1 on `--selected`.
+- **Changed in this spec because of the build:** the code lives in `src/`, not `app/`, because CI measures coverage on `src`; AC-22 added; Traceability filled in.
